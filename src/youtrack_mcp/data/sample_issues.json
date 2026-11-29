@@ -1,0 +1,522 @@
+{
+  "_comment": "Fictional sample data for an e-commerce SaaS platform. Every timestamp is shifted by whole days so that reference_time lands on today when the mock backend loads (set YOUTRACK_MOCK_SHIFT_TO_NOW=false to keep the dates as written).",
+  "reference_time": "2026-11-29T07:00:00Z",
+  "base_url": "https://youtrack.example.com",
+  "issues": [
+    {
+      "id": "SHOP-101",
+      "project": "SHOP",
+      "summary": "Checkout returns 500 when a coupon and a gift card are combined",
+      "state": "In Progress",
+      "priority": "Critical",
+      "type": "Bug",
+      "subsystem": "Checkout",
+      "assignee": "a.khan",
+      "reporter": "support.bot",
+      "created": "2026-11-27T08:00:00Z",
+      "updated": "2026-11-29T06:10:00Z",
+      "due": "2026-11-29T15:00:00Z",
+      "description": "Merchants report that customers see a generic error page at the payment step when a percentage coupon and a gift card are both applied.\n\nSteps:\n1. Add any product to cart\n2. Apply coupon SAVE10\n3. Apply a gift card covering part of the total\n4. Click Pay\n\nExpected: order is placed. Actual: HTTP 500, nothing is charged.\n\nStack trace points at TotalsCalculator.applyTenders (null discount line).",
+      "comments": [
+        {"author": "a.khan", "created": "2026-11-27T10:15:00Z", "text": "Reproduced on staging. The gift card tender is applied before the coupon line exists, so the discount allocation is null."},
+        {"author": "m.lopez", "created": "2026-11-28T14:02:00Z", "text": "Affects about 0.4% of checkouts over the last 24h according to the error dashboard."},
+        {"author": "a.khan", "created": "2026-11-29T06:10:00Z", "text": "Fix is in review: PR #4821. Adds an ordering guard and a regression test."}
+      ],
+      "state_history": [
+        {"at": "2026-11-27T09:30:00Z", "from": "Open", "to": "In Progress"}
+      ]
+    },
+    {
+      "id": "SHOP-102",
+      "project": "SHOP",
+      "summary": "Order confirmation emails delayed by more than two hours",
+      "state": "Pending live",
+      "priority": "Major",
+      "type": "Bug",
+      "subsystem": "Notifications",
+      "assignee": "j.chen",
+      "reporter": "m.lopez",
+      "created": "2026-11-25T06:00:00Z",
+      "updated": "2026-11-28T12:00:00Z",
+      "due": "2026-11-29T09:00:00Z",
+      "description": "Confirmation emails are queued but the mail worker only drains the queue every 2-3 hours during peak. Customers open support tickets asking whether their order went through.",
+      "comments": [
+        {"author": "j.chen", "created": "2026-11-26T11:20:00Z", "text": "Root cause: the worker autoscaler reads queue depth from a metric that is sampled every 15 minutes."},
+        {"author": "j.chen", "created": "2026-11-28T12:00:00Z", "text": "Fix merged. Waiting for the next scheduled release to go live; moving to Pending live."}
+      ],
+      "state_history": [
+        {"at": "2026-11-25T07:00:00Z", "from": "Open", "to": "In Progress"},
+        {"at": "2026-11-28T12:00:00Z", "from": "In Progress", "to": "Pending live"}
+      ]
+    },
+    {
+      "id": "SHOP-103",
+      "project": "SHOP",
+      "summary": "Product search ignores accented characters (cafe vs café)",
+      "state": "Open",
+      "priority": "Normal",
+      "type": "Bug",
+      "subsystem": "Search",
+      "assignee": "r.patel",
+      "reporter": "support.bot",
+      "created": "2026-11-22T13:00:00Z",
+      "updated": "2026-11-24T09:00:00Z",
+      "due": "2026-11-29T05:00:00Z",
+      "description": "Searching for \"cafe\" does not return products named \"Café Blend\". The search analyzer is missing an ASCII folding filter.",
+      "comments": [],
+      "state_history": []
+    },
+    {
+      "id": "SHOP-104",
+      "project": "SHOP",
+      "summary": "Abandoned-cart webhook fires twice for the same cart",
+      "state": "In Progress",
+      "priority": "Major",
+      "type": "Bug",
+      "subsystem": "Webhooks",
+      "assignee": "s.okafor",
+      "reporter": "partner.integrations",
+      "created": "2026-11-20T10:00:00Z",
+      "updated": "2026-11-28T16:40:00Z",
+      "due": "2026-11-27T12:00:00Z",
+      "description": "A marketing-automation partner receives two cart.abandoned events about 30 seconds apart, so shoppers get two reminder emails.",
+      "comments": [
+        {"author": "s.okafor", "created": "2026-11-28T16:40:00Z", "text": "Two scheduler replicas both pick the job during a leader-election gap. Adding an idempotency key on the event."}
+      ],
+      "state_history": [
+        {"at": "2026-11-21T08:00:00Z", "from": "Open", "to": "In Progress"}
+      ]
+    },
+    {
+      "id": "SHOP-105",
+      "project": "SHOP",
+      "summary": "Inventory sync job times out for stores with more than 50k SKUs",
+      "state": "In Progress",
+      "priority": "Critical",
+      "type": "Bug",
+      "subsystem": "Inventory",
+      "assignee": "a.khan",
+      "reporter": "m.lopez",
+      "created": "2026-11-18T09:00:00Z",
+      "updated": "2026-11-27T15:00:00Z",
+      "due": "2026-11-23T10:00:00Z",
+      "description": "The nightly ERP inventory sync hits the 30-minute job timeout for large catalogues, leaving stock levels stale until the next run.",
+      "comments": [
+        {"author": "a.khan", "created": "2026-11-22T10:00:00Z", "text": "Waiting on the ERP vendor to enable their bulk export endpoint for us. Marking blocked."},
+        {"author": "a.khan", "created": "2026-11-23T10:00:00Z", "text": "Vendor enabled the endpoint. Back in progress."}
+      ],
+      "state_history": [
+        {"at": "2026-11-18T11:00:00Z", "from": "Open", "to": "In Progress"},
+        {"at": "2026-11-22T10:00:00Z", "from": "In Progress", "to": "Blocked - external dependency"},
+        {"at": "2026-11-23T10:00:00Z", "from": "Blocked - external dependency", "to": "In Progress"}
+      ]
+    },
+    {
+      "id": "SHOP-106",
+      "project": "SHOP",
+      "summary": "Admin dashboard revenue widget shows the wrong currency symbol",
+      "state": "Open",
+      "priority": "Minor",
+      "type": "Bug",
+      "subsystem": "Admin",
+      "assignee": null,
+      "reporter": "support.bot",
+      "created": "2026-11-10T12:00:00Z",
+      "updated": "2026-11-10T12:00:00Z",
+      "due": "2026-11-17T12:00:00Z",
+      "description": "Stores whose base currency is not USD still see \"$\" in the revenue widget. Amounts are correct; only the symbol is wrong.",
+      "comments": [],
+      "state_history": []
+    },
+    {
+      "id": "SHOP-107",
+      "project": "SHOP",
+      "summary": "Shipping rate API returns stale rates after a carrier price change",
+      "state": "In Review",
+      "priority": "Major",
+      "type": "Bug",
+      "subsystem": "Shipping",
+      "assignee": "j.chen",
+      "reporter": "m.lopez",
+      "created": "2026-10-28T08:00:00Z",
+      "updated": "2026-11-26T09:30:00Z",
+      "due": "2026-11-04T08:00:00Z",
+      "description": "Rates are cached for 24 hours with no invalidation when the carrier publishes new prices, so merchants under-charge shipping for a day.",
+      "comments": [
+        {"author": "j.chen", "created": "2026-11-26T09:30:00Z", "text": "Cache now keyed by carrier tariff version. Ready for review."}
+      ],
+      "state_history": [
+        {"at": "2026-10-29T09:00:00Z", "from": "Open", "to": "In Progress"},
+        {"at": "2026-11-26T09:30:00Z", "from": "In Progress", "to": "In Review"}
+      ]
+    },
+    {
+      "id": "SHOP-108",
+      "project": "SHOP",
+      "summary": "Customer CSV export is missing the phone number column",
+      "state": "Open",
+      "priority": "Minor",
+      "type": "Bug",
+      "subsystem": "Admin",
+      "assignee": "r.patel",
+      "reporter": "support.bot",
+      "created": "2026-10-08T10:00:00Z",
+      "updated": "2026-10-20T10:00:00Z",
+      "due": "2026-10-15T10:00:00Z",
+      "description": "The export header lists \"Phone\" but every row has an empty value in that column.",
+      "comments": [],
+      "state_history": []
+    },
+    {
+      "id": "SHOP-109",
+      "project": "SHOP",
+      "summary": "Theme editor crashes in Safari 17 when uploading an SVG logo",
+      "state": "Open",
+      "priority": "Normal",
+      "type": "Bug",
+      "subsystem": "Themes",
+      "assignee": null,
+      "reporter": "m.lopez",
+      "created": "2026-09-23T14:00:00Z",
+      "updated": "2026-09-23T14:00:00Z",
+      "due": "2026-09-30T14:00:00Z",
+      "description": "Uploading an SVG with an embedded font freezes the editor tab in Safari 17. Chrome and Firefox are fine.",
+      "comments": [],
+      "state_history": []
+    },
+    {
+      "id": "SHOP-110",
+      "project": "SHOP",
+      "summary": "Refund status not updated after a partial refund through the payment provider",
+      "state": "Blocked - external dependency",
+      "priority": "Major",
+      "type": "Bug",
+      "subsystem": "Payments",
+      "assignee": "s.okafor",
+      "reporter": "support.bot",
+      "created": "2026-11-19T08:00:00Z",
+      "updated": "2026-11-20T08:00:00Z",
+      "due": "2026-11-26T08:00:00Z",
+      "description": "After a partial refund issued from the provider's dashboard, the order stays in \"Paid\" instead of \"Partially refunded\". The provider's webhook for partial refunds carries no order reference.",
+      "comments": [
+        {"author": "s.okafor", "created": "2026-11-20T08:00:00Z", "text": "Opened a case with the provider asking them to include the merchant reference in refund.updated. Blocked until they reply."}
+      ],
+      "state_history": [
+        {"at": "2026-11-19T09:00:00Z", "from": "Open", "to": "In Progress"},
+        {"at": "2026-11-20T08:00:00Z", "from": "In Progress", "to": "Blocked - external dependency"}
+      ]
+    },
+    {
+      "id": "SHOP-111",
+      "project": "SHOP",
+      "summary": "Discount codes are case-sensitive at checkout",
+      "state": "Pending live",
+      "priority": "Normal",
+      "type": "Bug",
+      "subsystem": "Checkout",
+      "assignee": "r.patel",
+      "reporter": "support.bot",
+      "created": "2026-11-13T09:00:00Z",
+      "updated": "2026-11-22T09:00:00Z",
+      "due": "2026-11-20T09:00:00Z",
+      "description": "Customers typing \"save10\" get \"invalid code\" while \"SAVE10\" works.",
+      "comments": [
+        {"author": "r.patel", "created": "2026-11-22T09:00:00Z", "text": "Fixed and merged two days after the due date. Waiting for the release train."}
+      ],
+      "state_history": [
+        {"at": "2026-11-14T09:00:00Z", "from": "Open", "to": "In Progress"},
+        {"at": "2026-11-22T09:00:00Z", "from": "In Progress", "to": "Pending live"}
+      ]
+    },
+    {
+      "id": "SHOP-112",
+      "project": "SHOP",
+      "summary": "Gift card balance check takes more than 3 seconds on mobile",
+      "state": "In Progress",
+      "priority": "Normal",
+      "type": "Performance",
+      "subsystem": "Checkout",
+      "assignee": "j.chen",
+      "reporter": "m.lopez",
+      "created": "2026-11-21T07:00:00Z",
+      "updated": "2026-11-28T07:00:00Z",
+      "due": "2026-11-28T07:00:00Z",
+      "description": "p95 latency of /giftcards/balance is 3.4s on mobile networks. Target is under 1s.",
+      "comments": [
+        {"author": "j.chen", "created": "2026-11-26T07:00:00Z", "text": "Index change shipped behind a flag; waiting for it to go live before measuring."},
+        {"author": "j.chen", "created": "2026-11-28T07:00:00Z", "text": "Live since this morning, p95 dropped to 1.6s. Still above target, continuing."}
+      ],
+      "state_history": [
+        {"at": "2026-11-21T08:00:00Z", "from": "Open", "to": "In Progress"},
+        {"at": "2026-11-26T07:00:00Z", "from": "In Progress", "to": "Pending live"},
+        {"at": "2026-11-28T07:00:00Z", "from": "Pending live", "to": "In Progress"}
+      ]
+    },
+    {
+      "id": "SHOP-113",
+      "project": "SHOP",
+      "summary": "sitemap.xml omits newly created collection pages",
+      "state": "Fixed",
+      "priority": "Normal",
+      "type": "Bug",
+      "subsystem": "SEO",
+      "assignee": "r.patel",
+      "reporter": "support.bot",
+      "created": "2026-11-20T10:00:00Z",
+      "updated": "2026-11-26T10:00:00Z",
+      "resolved": "2026-11-26T10:00:00Z",
+      "due": "2026-11-27T10:00:00Z",
+      "description": "Collections created after the nightly sitemap build are missing until the following night.",
+      "comments": [
+        {"author": "r.patel", "created": "2026-11-26T10:00:00Z", "text": "Sitemap is now regenerated on collection publish."}
+      ],
+      "state_history": [
+        {"at": "2026-11-21T09:00:00Z", "from": "Open", "to": "In Progress"},
+        {"at": "2026-11-26T10:00:00Z", "from": "In Progress", "to": "Fixed"}
+      ]
+    },
+    {
+      "id": "SHOP-114",
+      "project": "SHOP",
+      "summary": "Password reset link expires immediately for some users",
+      "state": "Verified",
+      "priority": "Critical",
+      "type": "Bug",
+      "subsystem": "Accounts",
+      "assignee": "a.khan",
+      "reporter": "support.bot",
+      "created": "2026-11-17T12:00:00Z",
+      "updated": "2026-11-19T15:00:00Z",
+      "resolved": "2026-11-19T15:00:00Z",
+      "due": "2026-11-18T12:00:00Z",
+      "description": "Reset tokens were validated against the server clock of a replica that was 10 minutes ahead.",
+      "comments": [
+        {"author": "a.khan", "created": "2026-11-19T15:00:00Z", "text": "Clock drift fixed and token check now allows 60s skew. Verified in production."}
+      ],
+      "state_history": [
+        {"at": "2026-11-17T13:00:00Z", "from": "Open", "to": "In Progress"},
+        {"at": "2026-11-19T12:00:00Z", "from": "In Progress", "to": "Fixed"},
+        {"at": "2026-11-19T15:00:00Z", "from": "Fixed", "to": "Verified"}
+      ]
+    },
+    {
+      "id": "SHOP-115",
+      "project": "SHOP",
+      "summary": "Clearer error when a product import file has the wrong encoding",
+      "state": "Open",
+      "priority": "Minor",
+      "type": "Feature",
+      "subsystem": "Catalog",
+      "assignee": null,
+      "reporter": "m.lopez",
+      "created": "2026-11-05T10:00:00Z",
+      "updated": "2026-11-05T10:00:00Z",
+      "description": "Today the importer says \"Row 1 invalid\". It should say the file is not UTF-8 and suggest re-saving it.",
+      "comments": [],
+      "state_history": []
+    },
+    {
+      "id": "SHOP-116",
+      "project": "SHOP",
+      "summary": "Bulk edit for product tags",
+      "state": "Open",
+      "priority": "Normal",
+      "type": "Feature",
+      "subsystem": "Catalog",
+      "assignee": null,
+      "reporter": "partner.integrations",
+      "created": "2026-10-30T10:00:00Z",
+      "updated": "2026-11-12T10:00:00Z",
+      "description": "Merchants with large catalogues want to add or remove a tag on many products at once.",
+      "comments": [
+        {"author": "m.lopez", "created": "2026-11-12T10:00:00Z", "text": "Requested by 14 merchants this quarter."}
+      ],
+      "state_history": []
+    },
+    {
+      "id": "SHOP-117",
+      "project": "SHOP",
+      "summary": "Storefront 404 page does not use the store theme",
+      "state": "Open",
+      "priority": "Minor",
+      "type": "Bug",
+      "subsystem": "Themes",
+      "assignee": "r.patel",
+      "reporter": "support.bot",
+      "created": "2026-11-26T09:00:00Z",
+      "updated": "2026-11-26T09:00:00Z",
+      "due": "2026-12-05T09:00:00Z",
+      "description": "Unknown URLs render the platform default 404 instead of the merchant's themed page.",
+      "comments": [],
+      "state_history": []
+    },
+    {
+      "id": "SHOP-118",
+      "project": "SHOP",
+      "summary": "Rate-limit storefront login attempts per IP",
+      "state": "In Progress",
+      "priority": "Major",
+      "type": "Task",
+      "subsystem": "Accounts",
+      "assignee": "s.okafor",
+      "reporter": "security.team",
+      "created": "2026-11-25T08:00:00Z",
+      "updated": "2026-11-28T11:00:00Z",
+      "due": "2026-12-02T08:00:00Z",
+      "description": "Credential-stuffing attempts were seen against several stores. Add a sliding-window limit per IP and per account.",
+      "comments": [],
+      "state_history": [
+        {"at": "2026-11-26T08:00:00Z", "from": "Open", "to": "In Progress"}
+      ]
+    },
+    {
+      "id": "SHOP-119",
+      "project": "SHOP",
+      "summary": "Tax calculation off by one cent for some EU orders",
+      "state": "In Progress",
+      "priority": "Major",
+      "type": "Bug",
+      "subsystem": "Checkout",
+      "assignee": "m.lopez",
+      "reporter": "support.bot",
+      "created": "2026-11-25T09:00:00Z",
+      "updated": "2026-11-28T20:00:00Z",
+      "due": "2026-11-28T13:00:00Z",
+      "description": "Line-level rounding is applied before the order-level tax sum, producing a one-cent difference on some multi-item orders.",
+      "comments": [
+        {"author": "m.lopez", "created": "2026-11-27T10:00:00Z", "text": "Hotfix waiting for the release window."},
+        {"author": "m.lopez", "created": "2026-11-27T22:00:00Z", "text": "Hotfix rolled back: it broke invoices in two countries. Back to work."},
+        {"author": "m.lopez", "created": "2026-11-28T08:00:00Z", "text": "Need confirmation from the tax-rules provider on how they round. Blocked."},
+        {"author": "m.lopez", "created": "2026-11-28T20:00:00Z", "text": "Provider confirmed order-level rounding. Resuming."}
+      ],
+      "state_history": [
+        {"at": "2026-11-26T09:00:00Z", "from": "Open", "to": "In Progress"},
+        {"at": "2026-11-27T10:00:00Z", "from": "In Progress", "to": "Pending live"},
+        {"at": "2026-11-27T22:00:00Z", "from": "Pending live", "to": "In Progress"},
+        {"at": "2026-11-28T08:00:00Z", "from": "In Progress", "to": "Blocked - external dependency"},
+        {"at": "2026-11-28T20:00:00Z", "from": "Blocked - external dependency", "to": "In Progress"}
+      ]
+    },
+    {
+      "id": "SHOP-120",
+      "project": "SHOP",
+      "summary": "Image CDN returns 403 for newly uploaded product images",
+      "state": "Open",
+      "priority": "Critical",
+      "type": "Bug",
+      "subsystem": "Media",
+      "assignee": "a.khan",
+      "reporter": "support.bot",
+      "created": "2026-11-27T21:00:00Z",
+      "updated": "2026-11-28T03:30:00Z",
+      "due": "2026-11-28T03:00:00Z",
+      "description": "Images uploaded in the last few hours return 403 from the CDN edge. Older images load fine. Suspect signed-URL key rotation.",
+      "comments": [
+        {"author": "support.bot", "created": "2026-11-28T03:30:00Z", "text": "37 merchant tickets linked so far."}
+      ],
+      "state_history": []
+    },
+    {
+      "id": "SHOP-121",
+      "project": "SHOP",
+      "summary": "Support Internet Explorer 11 in the admin panel",
+      "state": "Won't fix",
+      "priority": "Minor",
+      "type": "Feature",
+      "subsystem": "Admin",
+      "assignee": null,
+      "reporter": "partner.integrations",
+      "created": "2026-10-01T10:00:00Z",
+      "updated": "2026-10-02T10:00:00Z",
+      "resolved": "2026-10-02T10:00:00Z",
+      "description": "A partner asked for IE11 support for a legacy back-office machine.",
+      "comments": [
+        {"author": "m.lopez", "created": "2026-10-02T10:00:00Z", "text": "IE11 is out of support. Closing."}
+      ],
+      "state_history": [
+        {"at": "2026-10-02T10:00:00Z", "from": "Open", "to": "Won't fix"}
+      ]
+    },
+    {
+      "id": "SHOP-122",
+      "project": "SHOP",
+      "summary": "Order notes field truncates at 255 characters",
+      "state": "Open",
+      "priority": "Normal",
+      "type": "Bug",
+      "subsystem": "Orders",
+      "assignee": "s.okafor",
+      "reporter": "support.bot",
+      "created": "2026-10-23T12:00:00Z",
+      "updated": "2026-10-23T12:00:00Z",
+      "due": "2026-10-30T12:00:00Z",
+      "description": "Gift messages longer than 255 characters are cut off without a warning. The column is varchar(255).",
+      "comments": [],
+      "state_history": []
+    },
+    {
+      "id": "PAY-201",
+      "project": "PAY",
+      "summary": "Payout report totals differ from the ledger by rounding",
+      "state": "In Progress",
+      "priority": "Major",
+      "type": "Bug",
+      "subsystem": "Payouts",
+      "assignee": "m.lopez",
+      "reporter": "finance.ops",
+      "created": "2026-11-24T10:00:00Z",
+      "updated": "2026-11-28T17:00:00Z",
+      "due": "2026-11-29T22:30:00Z",
+      "description": "The weekly payout CSV sums rounded line amounts; the ledger sums unrounded amounts. Differences up to 0.05 per merchant.",
+      "comments": [],
+      "state_history": [
+        {"at": "2026-11-25T09:00:00Z", "from": "Open", "to": "In Progress"}
+      ]
+    },
+    {
+      "id": "PAY-202",
+      "project": "PAY",
+      "summary": "3-D Secure challenge window not shown in some Android browsers",
+      "state": "Blocked - external dependency",
+      "priority": "Critical",
+      "type": "Bug",
+      "subsystem": "Card payments",
+      "assignee": "s.okafor",
+      "reporter": "support.bot",
+      "created": "2026-11-27T10:00:00Z",
+      "updated": "2026-11-28T10:00:00Z",
+      "due": "2026-11-30T10:00:00Z",
+      "description": "The issuer's challenge iframe is blocked by a third-party cookie setting in two Android browsers. The acquirer is testing a redirect-based flow.",
+      "comments": [
+        {"author": "s.okafor", "created": "2026-11-28T10:00:00Z", "text": "Acquirer confirmed the problem and is rolling out the redirect flow. Blocked on them."}
+      ],
+      "state_history": [
+        {"at": "2026-11-27T11:00:00Z", "from": "Open", "to": "In Progress"},
+        {"at": "2026-11-28T10:00:00Z", "from": "In Progress", "to": "Blocked - external dependency"}
+      ]
+    },
+    {
+      "id": "PAY-203",
+      "project": "PAY",
+      "summary": "Duplicate charge when a customer double-clicks Pay",
+      "state": "Fixed",
+      "priority": "Critical",
+      "type": "Bug",
+      "subsystem": "Card payments",
+      "assignee": "a.khan",
+      "reporter": "support.bot",
+      "created": "2026-11-20T12:00:00Z",
+      "updated": "2026-11-21T09:00:00Z",
+      "resolved": "2026-11-21T09:00:00Z",
+      "due": "2026-11-21T12:00:00Z",
+      "description": "Two authorisations were created for a single order when the Pay button was clicked twice quickly.",
+      "comments": [
+        {"author": "a.khan", "created": "2026-11-21T09:00:00Z", "text": "Button disabled on submit and the payment intent now uses an idempotency key."}
+      ],
+      "state_history": [
+        {"at": "2026-11-20T12:30:00Z", "from": "Open", "to": "In Progress"},
+        {"at": "2026-11-21T09:00:00Z", "from": "In Progress", "to": "Fixed"}
+      ]
+    }
+  ]
+}
